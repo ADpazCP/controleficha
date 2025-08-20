@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #ecf0f1;
+        margin: 0;
+        padding: 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      h1, h2 { color: #2c3e50; }
+      .control-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+      .call-button {
+        padding: 15px;
+        font-size: 1.2em;
+        font-weight: bold;
+        color: white;
+        background-color: #3498db;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+      .call-button:hover { background-color: #2980b9; }
+      .guiche-select {
+        padding: 10px;
+        font-size: 1em;
+        width: 100%;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      #message {
+        margin-top: 15px;
+        font-size: 1em;
+        color: #27ae60;
+      }
+      .status-box {
+        background-color: #f1c40f;
+        padding: 15px;
+        border-radius: 5px;
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .status-box h2 {
+        margin: 0;
+        font-size: 1.5em;
+      }
+      .status-box p {
+        margin: 5px 0 0;
+        font-size: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Painel do Atendente</h1>
+      <div class="status-box">
+        <h2>Seu Guichê:</h2>
+        <p id="guiche-display"></p>
+      </div>
+
+      <div class="control-panel">
+        <h2>Escolha seu Guichê:</h2>
+        <select id="guiche-select" class="guiche-select" onchange="atualizarGuiche()">
+          <option value="Guichê 1">Guichê 1 (Atendimento)</option>
+          <option value="Guichê 2">Guichê 2 (Pagamento)</option>
+          <option value="Guichê 3">Guichê 3 (Gerência)</option>
+        </select>
+        <button class="call-button" onclick="chamarProximaFicha()">Chamar Próxima Ficha</button>
+        <div id="message"></div>
+      </div>
+    </div>
+    
+    <script>
+      var guicheSelecionado = '';
+
+      // Associa os serviços aos guichês
+      var guicheServico = {
+        'Guichê 1': 'Atendimento Geral',
+        'Guichê 2': 'Pagamento',
+        'Guichê 3': 'Gerência'
+      };
+
+      function atualizarGuiche() {
+        guicheSelecionado = document.getElementById('guiche-select').value;
+        document.getElementById('guiche-display').innerText = guicheSelecionado;
+      }
+
+      function chamarProximaFicha() {
+        if (!guicheSelecionado) {
+          document.getElementById('message').innerText = 'Por favor, selecione seu Guichê primeiro.';
+          return;
+        }
+
+        var servicoParaChamar = guicheServico[guicheSelecionado];
+
+        if (!servicoParaChamar) {
+          document.getElementById('message').innerText = 'Serviço não associado a este guichê.';
+          return;
+        }
+
+        document.getElementById('message').innerText = 'Chamando...';
+        
+        google.script.run
+          .withSuccessHandler(function(fichaChamada) {
+            if (fichaChamada) {
+              document.getElementById('message').innerText = 'Ficha ' + fichaChamada + ' chamada com sucesso para ' + guicheSelecionado + '!';
+            } else {
+              document.getElementById('message').innerText = 'Nenhuma ficha em espera para ' + servicoParaChamar + '.';
+            }
+          })
+          .chamarFicha(servicoParaChamar, guicheSelecionado);
+      }
+
+      // Inicializa o guichê selecionado ao carregar a página
+      window.onload = function() {
+        atualizarGuiche();
+      };
+    </script>
+  </body>
+</html>

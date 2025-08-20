@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerar Ficha</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #f0f0f0;
+      }
+      .container {
+        text-align: center;
+        padding: 20px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        width: 300px;
+      }
+      h1 {
+        color: #333;
+      }
+      .service-button {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        margin: 15px auto;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+      #btn-atendimento { background-color: #4CAF50; }
+      #btn-pagamento { background-color: #2196F3; }
+      #btn-gerencia { background-color: #FF9800; }
+      
+      .service-button:hover {
+        opacity: 0.9;
+      }
+      
+      /* Estilos para o modal da ficha */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        display: none; /* Inicia escondido */
+      }
+      .modal-content {
+        text-align: center;
+        padding: 20px;
+        background-color: white;
+        border-radius: 10px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        width: 300px;
+        position: relative;
+      }
+      #ticket-id {
+        font-size: 3em;
+        font-weight: bold;
+        margin: 0;
+        color: #333;
+      }
+      .close-button {
+        padding: 10px 20px;
+        font-size: 1em;
+        cursor: pointer;
+        background-color: #f44336;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        margin-top: 20px;
+        display: none; /* Oculta o botão inicialmente */
+      }
+      .loading-message {
+        margin: 20px;
+        font-size: 1.2em;
+        color: #555;
+      }
+
+      /* Estilos para impressão */
+      @media print {
+        body {
+          display: block;
+        }
+        body > *:not(.modal-overlay) {
+          display: none !important;
+        }
+        .modal-overlay {
+          display: block !important;
+          position: static;
+          background: none;
+          height: auto;
+          align-items: flex-start;
+        }
+        .modal-content {
+          box-shadow: none;
+          width: 250px;
+          margin: 30px auto 0;
+        }
+        .close-button {
+          display: none !important;
+        }
+        .print-text-large {
+          font-size: 5em;
+          font-weight: bold;
+        }
+        .print-text-medium {
+          font-size: 1.5em;
+          font-weight: bold;
+        }
+        .print-text-small {
+          font-size: 1.2em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="service-selection">
+      <h1>Selecione o Serviço</h1>
+      <button class="service-button" id="btn-atendimento" onclick="gerarFicha('Atendimento Geral', 'A')">Atendimento Geral</button>
+      <button class="service-button" id="btn-pagamento" onclick="gerarFicha('Pagamento', 'P')">Pagamento</button>
+      <button class="service-button" id="btn-gerencia" onclick="gerarFicha('Gerência', 'G')">Gerência</button>
+    </div>
+
+    <div class="modal-overlay" id="ticket-modal">
+      <div class="modal-content">
+        <div id="ticket-display">
+          <p class="print-text-medium">ATENDIMENTO</p>
+          <p class="print-text-small">Ficha</p>
+          <p id="ticket-id" class="print-text-large"></p>
+          <p id="ticket-guiche" class="print-text-small"></p>
+          <p id="ticket-service" class="print-text-medium"></p>
+          <p id="ticket-status" class="print-text-small"></p>
+          <p id="ticket-date-time" class="print-text-small"></p>
+        </div>
+        <button class="close-button" onclick="fecharModal()">Fechar</button>
+      </div>
+    </div>
+
+    <script>
+      function gerarFicha(servico, prefixo) {
+        document.getElementById('ticket-modal').style.display = 'flex';
+        document.getElementById('ticket-id').innerText = '...';
+        document.getElementById('ticket-guiche').innerText = '';
+        document.getElementById('ticket-service').innerText = '';
+        document.getElementById('ticket-status').innerText = 'Gerando sua ficha...';
+        document.getElementById('ticket-date-time').innerText = '';
+        document.querySelector('.close-button').style.display = 'none';
+
+        google.script.run
+          .withSuccessHandler(exibirFicha)
+          .gerarFicha(servico, prefixo);
+      }
+
+      function exibirFicha(ficha) {
+        document.getElementById('ticket-id').innerText = ficha.id;
+        document.getElementById('ticket-guiche').innerText = ficha.guiche;
+        document.getElementById('ticket-service').innerText = ficha.servico.toUpperCase();
+        document.getElementById('ticket-status').innerText = 'Aguarde ser chamado(a)';
+        document.getElementById('ticket-date-time').innerText = ficha.dataHora;
+
+        setTimeout(function() {
+          window.print();
+          document.querySelector('.close-button').style.display = 'block';
+        }, 500);
+      }
+      
+      function fecharModal() {
+        document.getElementById('ticket-modal').style.display = 'none';
+      }
+    </script>
+  </body>
+</html>

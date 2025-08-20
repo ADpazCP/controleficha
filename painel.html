@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #34495e;
+        color: white;
+      }
+      .container {
+        width: 90%;
+        max-width: 800px;
+        text-align: center;
+      }
+      h1 {
+        font-size: 3em;
+        margin-bottom: 20px;
+      }
+      .current-call {
+        background-color: #e74c3c;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        animation: pulse 1.5s infinite;
+      }
+      .current-call h2 {
+        margin: 0;
+        font-size: 5em;
+      }
+      .current-call p {
+        margin: 5px 0 0;
+        font-size: 2em;
+      }
+      .recent-calls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .recent-calls .item {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        padding: 10px;
+        background-color: #5d748c;
+        border-radius: 5px;
+        margin-top: 10px;
+      }
+      .recent-calls .item span {
+        font-size: 1.5em;
+      }
+      
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Chamadas</h1>
+      <div id="painel">
+        <div class="current-call">
+          <h2>Bem-vindo!</h2>
+          <p>Aguarde sua vez</p>
+        </div>
+        <div class="recent-calls" id="recent-calls">
+          </div>
+      </div>
+    </div>
+
+    <script>
+      function atualizarPainel() {
+        // Chama a função do Apps Script para obter as últimas fichas
+        google.script.run
+          .withSuccessHandler(exibirFichas)
+          .obterUltimasFichas();
+      }
+
+      function exibirFichas(fichas) {
+        var painel = document.getElementById('painel');
+        var recentCallsDiv = document.getElementById('recent-calls');
+        
+        // Limpa o conteúdo anterior
+        recentCallsDiv.innerHTML = '';
+        
+        if (fichas.length > 0) {
+          // Atualiza a ficha principal (a mais recente)
+          painel.querySelector('.current-call h2').innerText = fichas[0].id;
+          painel.querySelector('.current-call p').innerText = fichas[0].servico + ' - ' + fichas[0].guiche;
+          
+          // Adiciona as fichas recentes (da 2ª em diante)
+          for (var i = 1; i < fichas.length; i++) {
+            var item = document.createElement('div');
+            item.className = 'item';
+            item.innerHTML = '<span>' + fichas[i].id + '</span><span>' + fichas[i].guiche + '</span>';
+            recentCallsDiv.appendChild(item);
+          }
+        } else {
+           painel.querySelector('.current-call h2').innerText = 'Bem-vindo!';
+           painel.querySelector('.current-call p').innerText = 'Aguarde sua vez';
+        }
+      }
+
+      // Atualiza o painel a cada 5 segundos
+      setInterval(atualizarPainel, 5000);
+      
+      // Chama a função logo que a página carrega
+      atualizarPainel();
+    </script>
+  </body>
+</html>
